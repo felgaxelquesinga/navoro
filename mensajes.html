@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Navoro | Mensajes</title>
+  <link rel="stylesheet" href="css/base2.css" />
+  <link rel="stylesheet" href="css/nav.css" />
+  <link rel="stylesheet" href="css/mensajes2.css" />
+  <link rel="stylesheet" href="css/footer.css" />
+  <link rel="stylesheet" href="css/reserva-actions.css" />
+  <style>
+    /* pequeño estilo para badge de no-leídos */
+    .conv-badge {
+      background: #dc3545;
+      color: #fff;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      font-weight:700;
+      min-width:22px;
+      text-align:center;
+      display:inline-block;
+      line-height:1;
+    }
+    .conv-item.active { background: #f1f5f9; }
+
+    /* BANNER ESTÁTICO para servicio completado (sticky dentro del panel de chat) */
+    .completion-banner-static {
+      display: none; /* se muestra solo cuando meta.completado === true */
+      background: linear-gradient(90deg,#eaf4ff,#d7ecff);
+      border-left: 4px solid #0b5ed7;
+      color: #04345d;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin: 10px 8px;
+      box-shadow: 0 6px 18px rgba(6,30,63,0.06);
+      font-weight: 700;
+      gap: 12px;
+      align-items: center;
+      display: flex;
+      z-index: 20;
+      /* sticky dentro del panel .chat: se quedará visible cuando se haga scroll en chat-body */
+      position: sticky;
+      top: 0;
+    }
+    .completion-banner-static .c-icon {
+      width:36px;
+      height:36px;
+      background:#0b5ed7;
+      color:#fff;
+      border-radius:8px;
+      display:grid;
+      place-items:center;
+      font-weight:800;
+      flex: 0 0 36px;
+    }
+    .completion-banner-static .c-body { font-size: 0.98rem; line-height:1.2; }
+    .completion-banner-static .c-service { display:block; font-weight:800; color:#032a57; margin-bottom:2px; }
+    .completion-banner-static .c-price { color:#034b83; font-weight:800; }
+
+    @media (max-width:640px) {
+      .completion-banner-static { margin:8px 6px; font-size:0.95rem; gap:8px; padding:8px 10px; }
+      .completion-banner-static .c-icon { width:32px; height:32px; flex:0 0 32px; }
+    }
+
+    /* estilos pequeños para reserva-status y review panel */
+    .reserva-status { padding: 8px 12px; margin: 8px; border-radius:8px; background: #fff; box-shadow: 0 6px 18px rgba(6,30,63,0.03); font-weight:700; }
+    .reserva-badge { padding:6px 8px; border-radius:8px; background:#f1f5f9; color:#033a6b; display:inline-block; font-weight:700; }
+
+    .reserva-review { padding:12px; margin:12px; background:#ffffff; border-radius:8px; box-shadow: 0 6px 18px rgba(6,30,63,0.03); }
+    .message { padding:10px 12px; margin:8px 12px; border-radius:10px; max-width:74%; }
+    .message.sent { margin-left:auto; background:#e6f4ff; }
+    .message.received { margin-right:auto; background:#f8f9fa; }
+    .msg-meta { font-size:0.8rem; color:#6b7280; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-content">
+      <div class="logo">
+        <img src="imgs/navorologo.svg" alt="Navoro Logo">
+        <span class="logo-text">Navoro</span>
+      </div>
+      <nav class="nav" aria-label="Principal">
+        <form class="search-form" action="busqueda.php" method="get" aria-label="Buscar">
+          <input name="buscar" type="text" placeholder="Buscar servicios..." />
+          <button type="submit" class="search-btn" aria-label="Buscar">🔍</button>
+        </form>
+        <div class="nav-links">
+          <a href="index.html">Inicio</a>
+          <a href="servicios.php">Servicios</a>
+          <a href="publicar.html">Publicar</a>
+          <a href="mensajes.html" class="active">Mensajes</a>
+          <a href="perfil.html">Perfil</a>
+          <a href="contacto.html">Contacto</a>
+        </div>
+      </nav>
+      <div class="nav-right">
+        <a id="btnSesion" href="login.html" class="btn-login">Iniciar sesión</a>
+      </div>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container messages-app" id="app">
+    <aside class="conversations" aria-label="Conversaciones">
+      <div class="conversations-header">
+        <div>
+          <h2>Mensajes</h2>
+          <p class="small-muted">Tus conversaciones</p>
+        </div>
+      </div>
+      <div class="search-conv">
+        <input id="searchConv" type="search" placeholder="Buscar conversaciones..." aria-label="Buscar conversaciones">
+      </div>
+      <ul class="conv-list" id="convList" role="list" aria-live="polite">
+        <li class="empty-state" role="status">
+          <div class="empty-illustration">💬</div>
+          <div>
+            <strong>Cargando conversaciones…</strong>
+          </div>
+        </li>
+      </ul>
+    </aside>
+
+    <section class="chat" aria-live="polite">
+      <header class="chat-header">
+        <div class="chat-user">
+          <div>
+            <div class="name" id="chatTitle">Seleccioná una conversación</div>
+            <div class="status small-muted" id="chatSubtitle">Aquí verás los mensajes</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- BANNER ESTÁTICO: estará visible siempre en la parte superior del panel de chat -->
+      <div id="completionBanner" class="completion-banner-static" role="status" aria-live="polite" style="display:none;">
+        <div class="c-icon" aria-hidden="true">✓</div>
+        <div class="c-body">
+          <span class="c-service" id="bannerService">Servicio</span>
+          <span class="c-price" id="bannerPrice">Precio final: —</span>
+        </div>
+      </div>
+
+      <div class="chat-body" id="chatBody" role="log" aria-live="off">
+        <div class="empty-chat small-muted">No hay mensajes para mostrar. Seleccioná una conversación.</div>
+      </div>
+
+      <footer class="chat-footer" id="chatFooter">
+        <div class="compose" style="display:flex; gap:8px; align-items:center;">
+          <input id="msgInput" type="text" placeholder="Seleccioná una conversación para escribir..." aria-label="Mensaje" disabled style="flex:1" />
+          <button id="sendBtn" class="send-btn" disabled>Enviar</button>
+        </div>
+
+        <div class="completar-wrapper" style="margin-top:10px; text-align:right;">
+          <button id="completarBtn" class="btn-completar" style="display:none">Completar</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Modal para completar servicio -->
+  <div id="modalCompletar" class="modal-overlay" style="display:none; place-items:center;">
+    <div class="modal-card" role="dialog" aria-modal="true" style="max-width:420px; width:94%; padding:16px;">
+      <button class="modal-close" id="modalCloseCompletar" aria-label="Cerrar" style="float:right;border:none;background:none">✕</button>
+      <h3 id="modalTitleCompletar">Completar servicio</h3>
+      <div style="margin-top:8px;">
+        <div style="margin-bottom:8px;"><strong>Precio por hora:</strong> <span id="precioHora">—</span></div>
+
+        <div id="precioHoraInputWrap" style="margin-bottom:8px; display:none;">
+          <label for="precioHoraInput">Precio por hora (ingresá el monto)</label>
+          <input id="precioHoraInput" type="number" step="0.01" min="0" placeholder="Ej: 1200.00" style="width:100%; padding:6px; box-sizing:border-box;">
+        </div>
+
+        <div style="margin-bottom:8px;">
+          <label for="horasInput">Horas trabajadas</label>
+          <input id="horasInput" type="number" step="0.25" min="0.25" value="1" style="width:100%; padding:6px; box-sizing:border-box;">
+        </div>
+        <div style="margin-bottom:12px;"><strong>Total estimado:</strong> <span id="totalEst">—</span></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button id="confirmarCompletar" class="btn-completar">Confirmar</button>
+          <button id="cancelCompletar" class="btn secondary">Cancelar</button>
+        </div>
+        <div id="completarMsg" style="margin-top:8px;min-height:18px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">Navoro &copy; 2025</div>
+        <div class="footer-links"> <a href="contacto.html">Soporte</a> &middot; <a href="#">Privacidad</a> &middot; <a href="#">T&eacute;rminos</a></div>
+      </div>
+    </div>
+  </footer>
+
+<script>
+(function(){
+  const convListEl = document.getElementById('convList');
+  const chatBodyEl = document.getElementById('chatBody');
+  const chatTitleEl = document.getElementById('chatTitle');
+  const chatSubtitleEl = document.getElementById('chatSubtitle');
+  const msgInput = document.getElementById('msgInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const completarBtn = document.getElementById('completarBtn');
+
+  // Banner estático elements
+  const completionBannerEl = document.getElementById('completionBanner');
+  const bannerServiceEl = document.getElementById('bannerService');
+  const bannerPriceEl = document.getElementById('bannerPrice');
+
+  // Modal elements
+  const modal = document.getElementById('modalCompletar');
+  const modalClose = document.getElementById('modalCloseCompletar');
+  const cancelCompletar = document.getElementById('cancelCompletar');
+  const confirmarCompletar = document.getElementById('confirmarCompletar');
+  const precioHoraEl = document.getElementById('precioHora');
+  const precioHoraInputWrap = document.getElementById('precioHoraInputWrap');
+  const precioHoraInput = document.getElementById('precioHoraInput');
+  const horasInput = document.getElementById('horasInput');
+  const totalEst = document.getElementById('totalEst');
+  const completarMsg = document.getElementById('completarMsg');
+
+  let conversaciones = [];
+  let currentConvId = null;
+  let currentMeta = null; // meta from get_messages
+  let precioHoraDB = null; // número or null
+
+  const toggle = document.getElementById('menu-toggle');
+  const navLinks = document.querySelector('.nav-links');
+  toggle?.addEventListener('click', () => navLinks?.classList.toggle('active'));
+
+  const btn = document.getElementById('btnSesion');
+  function applySessionVisual() {
+    if (!btn) return;
+    const usuarioLogueado = localStorage.getItem('usuarioLogueado');
+    const userId = localStorage.getItem('id_usuario');
+    if (usuarioLogueado && userId) {
+      btn.textContent = "Cerrar sesión";
+      btn.href = "logout.php";
+      btn.classList.add('signed');
+    } else {
+      // keep guest behavior; user will be redirected when trying to open conv
+      btn.textContent = "Iniciar sesión";
+      btn.href = "login.html";
+      btn.classList.remove('signed');
+    }
+  }
+  applySessionVisual();
+
+  // Polling timers
+  let convsPollTimer = null;
+  let messagesPollTimer = null;
+
+  // prevent overwriting while typing
+  let isUserTyping = false;
+  let reviewDrafts = {};
+
+  msgInput.addEventListener('focus', () => { isUserTyping = true; });
+  msgInput.addEventListener('blur', () => { setTimeout(() => { isUserTyping = false; }, 300); });
+
+  chatBodyEl.addEventListener('focusin', (e) => {
+    const t = e.target;
+    if (!t) return;
+    if (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'text')) {
+      isUserTyping = true;
+    }
+  });
+  chatBodyEl.addEventListener('focusout', (e) => {
+    const t = e.target;
+    if (!t) return;
+    if (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'text')) {
+      setTimeout(() => { isUserTyping = false; }, 300);
+    }
+  });
+
+  function captureReviewDrafts() {
+    reviewDrafts = {};
+    const textareas = chatBodyEl.querySelectorAll('textarea[id^="reseña-comentario-"]');
+    textareas.forEach(t => {
+      const id = String(t.id).replace('reseña-comentario-','');
+      const sel = document.getElementById('reseña-calificacion-' + id);
+      reviewDrafts[id] = {
+        comentario: t.value,
+        calificacion: sel ? sel.value : null,
+        focused: (document.activeElement === t)
+      };
+    });
+  }
+
+  function restoreReviewDrafts() {
+    Object.keys(reviewDrafts).forEach(id => {
+      const data = reviewDrafts[id];
+      const ta = document.getElementById('reseña-comentario-' + id);
+      const sel = document.getElementById('reseña-calificacion-' + id);
+      if (ta && typeof data.comentario === 'string') {
+        ta.value = data.comentario;
+        if (data.focused) ta.focus();
+      }
+      if (sel && data.calificacion !== null) {
+        sel.value = data.calificacion;
+      }
+    });
+  }
+
+  async function loadConversations() {
+    if (isUserTyping) return;
+    const prevActive = currentConvId;
+    convListEl.innerHTML = '<li class="empty-state"><div class="empty-illustration">💬</div><div><strong>Cargando conversaciones…</strong></div></li>';
+    try {
+      const res = await fetch('mensajes_backend.php?op=list_conversations', { credentials: 'same-origin' });
+      if (!res.ok) throw new Error('Error servidor ' + res.status);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      conversaciones = data;
+      renderConversations(conversaciones);
+
+      if (prevActive) {
+        const exists = conversaciones.some(c => c.id_conversacion == prevActive);
+        if (!exists) {
+          currentConvId = null;
+          chatBodyEl.innerHTML = '<div class="empty-chat small-muted">Seleccioná una conversación</div>';
+          completionBannerEl.style.display = 'none';
+        }
+      }
+    } catch (err) {
+      convListEl.innerHTML = '<li class="empty-state"><div class="empty-illustration">❌</div><div><strong>Error al cargar conversaciones</strong><div class="small-muted">'+ (err.message || '') +'</div></div></li>';
+      console.error(err);
+    }
+  }
+
+  function renderConversations(list) {
+    if (!Array.isArray(list) || list.length === 0) {
+      convListEl.innerHTML = '<li class="empty-state"><div class="empty-illustration">💬</div><div><strong>No tenés conversaciones</strong><div class="small-muted">Las conversaciones aparecerán cuando aceptes una solicitud o inicies una.</div></div></li>';
+      return;
+    }
+    convListEl.innerHTML = '';
+    list.forEach(c => {
+      const li = document.createElement('li');
+      li.className = 'conv-item';
+      li.dataset.convId = c.id_conversacion;
+      const unreadBadge = (c.unread_count && c.unread_count > 0) ? ('<div class="conv-badge" aria-hidden="true">' + String(c.unread_count) + '</div>') : '';
+      li.innerHTML = '<div class="conv-avatar">'+escapeHtml((c.counterparty||'U').slice(0,1))+'</div><div class="conv-meta"><div class="name">'+escapeHtml(c.counterparty)+'</div><div class="last">'+escapeHtml(c.servicio_titulo || c.ultimo_mensaje || '')+'</div></div><div class="conv-right"><div class="conv-time small-muted">'+new Date(c.ultimo_fecha).toLocaleString()+'</div><div style="margin-top:6px;">'+unreadBadge+'</div></div>';
+      li.addEventListener('click', () => openConversation(c.id_conversacion));
+      convListEl.appendChild(li);
+    });
+  }
+
+  async function openConversation(id) {
+    currentConvId = id;
+    document.querySelectorAll('.conv-item').forEach(el => el.classList.toggle('active', el.dataset.convId == id));
+    msgInput.disabled = false;
+    sendBtn.disabled = false;
+    msgInput.placeholder = 'Escribí tu mensaje...';
+    await loadMessages(id);
+
+    try {
+      await markConversationRead(id);
+      const el = document.querySelector('.conv-item[data-conv-id="'+id+'"]');
+      if (el) {
+        const b = el.querySelector('.conv-badge');
+        if (b) b.remove();
+      }
+    } catch(e){
+      console.warn('mark read error', e);
+    }
+
+    if (messagesPollTimer) clearInterval(messagesPollTimer);
+    messagesPollTimer = setInterval(() => {
+      if (isUserTyping) return;
+      if (currentConvId) loadMessages(currentConvId).catch(err => console.error(err));
+    }, 7000);
+  }
+
+  async function loadMessages(convId) {
+    if (isUserTyping) return;
+    chatBodyEl.innerHTML = '<div class="small-muted" style="text-align:center">Cargando mensajes…</div>';
+    currentMeta = null;
+    try {
+      const res = await fetch('mensajes_backend.php?op=get_messages&conversacion_id=' + encodeURIComponent(convId), { credentials: 'same-origin' });
+      if (!res.ok) throw new Error('Error servidor ' + res.status);
+      const mensajes = await res.json();
+
+      captureReviewDrafts();
+      renderMessages(mensajes);
+      restoreReviewDrafts();
+
+      chatBodyEl.scrollTop = chatBodyEl.scrollHeight;
+    } catch (err) {
+      chatBodyEl.innerHTML = '<div class="small-muted" style="text-align:center">Error al cargar mensajes: '+ (err.message || '') +'</div>';
+      console.error(err);
+    }
+  }
+
+  function renderMessages(list) {
+    if (!Array.isArray(list) || list.length === 0) {
+        chatBodyEl.innerHTML = '<div class="empty-chat small-muted">Aún no hay mensajes. Escribí el primer mensaje.</div>';
+        chatTitleEl.textContent = 'Conversación';
+        chatSubtitleEl.textContent = '';
+        completarBtn.style.display = 'none';
+        completionBannerEl.style.display = 'none';
+        return;
+    }
+
+    chatBodyEl.innerHTML = '';
+
+    // metadata from backend (merged into first element)
+    const meta = list[0];
+    currentMeta = meta;
+
+    list.forEach(m => {
+        if (!m.contenido && !m.fecha_envio && m.id_mensaje === undefined) return;
+        const div = document.createElement('div');
+        div.className = 'message ' + (m.id_usuario && isLocalSender(m.id_usuario) ? 'sent' : 'received');
+        div.innerHTML = '<div>' + escapeHtml(m.contenido) + '</div><div class="msg-meta">' + escapeHtml(m.remitente_nombre) + ' · ' + new Date(m.fecha_envio).toLocaleString() + '</div>';
+        chatBodyEl.appendChild(div);
+    });
+
+    const conv = conversaciones.find(c => c.id_conversacion == currentConvId);
+    chatTitleEl.textContent = conv ? conv.counterparty : 'Conversación';
+    chatSubtitleEl.textContent = conv && conv.servicio_titulo ? 'Servicio: ' + conv.servicio_titulo : '';
+
+    // Static banner: show if meta.completado === true
+    if (meta && meta.completado) {
+      const servicio = meta.servicio_titulo || (meta.id_servicio ? ('Servicio #' + meta.id_servicio) : 'Servicio');
+      const precio = (meta.precioF !== null && meta.precioF !== undefined) ? (Number(meta.precioF).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})) : null;
+      bannerServiceEl.textContent = servicio;
+      bannerPriceEl.textContent = 'Precio final: ' + (precio ? ('$' + precio) : '—');
+      completionBannerEl.style.display = 'flex';
+    } else {
+      completionBannerEl.style.display = 'none';
+    }
+
+    // Mostrar/ocultar botón completar según rol y estado
+    if (conv && meta && meta.id_reserva) {
+        const userId = parseInt(localStorage.getItem('id_usuario'), 10);
+        const isProveedor = conv.proveedor_id_usuario === userId;
+        const estadoAceptada = String(meta.estado_reserva || '').toLowerCase() === 'aceptada';
+        const noCompletado = !meta.completado;
+
+        if (isProveedor && estadoAceptada && noCompletado) {
+            completarBtn.style.display = 'inline-block';
+            completarBtn.disabled = false;
+            completarBtn.onclick = () => abrirModalCompletar(meta);
+        } else {
+            completarBtn.style.display = 'none';
+        }
+
+        // Reserva panel (insert after completion banner if present)
+        const reservaPanel = document.createElement('div');
+        reservaPanel.className = 'reserva-status';
+        reservaPanel.innerHTML = `
+            <div class="reserva-badge ${escapeHtml(meta.estado_reserva || '')}">
+                Estado: ${escapeHtml(meta.estado_reserva || '')}
+                ${meta.completado ? ' ✓' : ''}
+            </div>
+        `;
+        // insert after banner (which is sticky at top), but visually we want reservaPanel directly below banner
+        chatBodyEl.insertBefore(reservaPanel, chatBodyEl.firstChild);
+
+        // Reseña panel
+        const esClienteLocal = conv.cliente_id_usuario === userId;
+        const puedeResenar = meta.completado && esClienteLocal && !meta.cliente_ha_reseñado;
+
+        if (puedeResenar) {
+            const reviewPanel = document.createElement('div');
+            reviewPanel.className = 'reserva-review';
+            reviewPanel.innerHTML = `
+                <div style="margin-top:10px;"><strong>Dejar una reseña</strong></div>
+                <div style="margin-top:6px;">
+                  <label>Calificación:
+                  <select id="reseña-calificacion-${meta.id_reserva}">
+                    <option value="5">5</option>
+                    <option value="4">4</option>
+                    <option value="3">3</option>
+                    <option value="2">2</option>
+                    <option value="1">1</option>
+                  </select>
+                  </label>
+                </div>
+                <div style="margin-top:6px;">
+                  <textarea id="reseña-comentario-${meta.id_reserva}" placeholder="Escribí un comentario..." rows="3" style="width:100%"></textarea>
+                </div>
+                <div style="margin-top:8px; text-align:right;">
+                  <button id="btnEnviarResena-${meta.id_reserva}" class="btn">Enviar reseña</button>
+                </div>
+                <div id="reseña-msg-${meta.id_reserva}" style="min-height:18px; margin-top:6px;"></div>
+            `;
+            chatBodyEl.appendChild(reviewPanel);
+
+            setTimeout(() => {
+                const btnEnviar = document.getElementById(`btnEnviarResena-${meta.id_reserva}`);
+                btnEnviar?.addEventListener('click', async () => {
+                    const cal = document.getElementById(`reseña-calificacion-${meta.id_reserva}`)?.value;
+                    const com = document.getElementById(`reseña-comentario-${meta.id_reserva}`)?.value || '';
+                    const msgEl = document.getElementById(`reseña-msg-${meta.id_reserva}`);
+                    try {
+                        const body = new FormData();
+                        body.append('id_servicio', meta.id_servicio);
+                        body.append('calificacion', cal);
+                        body.append('comentario', com);
+                        const res = await fetch('guardar_resena.php', { method: 'POST', credentials: 'same-origin', body });
+                        const j = await res.json();
+                        if (j.success) {
+                            msgEl.textContent = 'Reseña enviada. Gracias.';
+                            msgEl.style.color = 'green';
+                            setTimeout(() => {
+                                const panel = document.querySelector('.reserva-review');
+                                panel?.parentNode?.removeChild(panel);
+                            }, 900);
+                        } else {
+                            msgEl.textContent = j.error || 'Error al guardar reseña';
+                            msgEl.style.color = 'red';
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        msgEl.textContent = 'Error al guardar reseña';
+                        msgEl.style.color = 'red';
+                    }
+                });
+            }, 100);
+        }
+    }
+
+    setTimeout(() => { chatBodyEl.scrollTop = chatBodyEl.scrollHeight; }, 120);
+  }
+
+  async function markConversationRead(convId) {
+    try {
+      const body = new FormData();
+      body.append('op','mark_read');
+      body.append('conversacion_id', String(convId));
+      const res = await fetch('mensajes_backend.php', { method: 'POST', credentials: 'same-origin', body });
+      if (!res.ok) throw new Error('Error servidor');
+      const j = await res.json();
+      return j && j.success;
+    } catch (e) {
+      console.error('markConversationRead error', e);
+      return false;
+    }
+  }
+
+  function abrirModalCompletar(meta) {
+    if (!meta) return;
+    currentMeta = meta;
+
+    // backend may not return precio_por_hora; completar_servicio.php uses servicio.precio from DB or precio enviado
+    // here we look for meta.precio_por_hora (not guaranteed) and meta.precioF is final price (only after completion)
+    precioHoraDB = (meta.precio_por_hora !== undefined && meta.precio_por_hora !== null) ? Number(meta.precio_por_hora) : null;
+
+    if (precioHoraDB !== null && isFinite(precioHoraDB)) {
+      precioHoraEl.textContent = '$' + Number(precioHoraDB).toFixed(2);
+      precioHoraInputWrap.style.display = 'none';
+      precioHoraInput.value = '';
+    } else {
+      precioHoraEl.textContent = 'No definido';
+      precioHoraInputWrap.style.display = 'block';
+      precioHoraInput.value = '';
+    }
+
+    horasInput.value = '1';
+    totalEst.textContent = (precioHoraDB !== null ? ('$' + (precioHoraDB * 1).toFixed(2)) : '—');
+    completarMsg.textContent = '';
+    modal.style.display = 'grid';
+
+    function actualizarTotal() {
+      const h = parseFloat(horasInput.value || '0');
+      const p = (precioHoraDB !== null) ? precioHoraDB : parseFloat(precioHoraInput.value || '0');
+      if (!isFinite(h) || h <= 0 || !isFinite(p) || p <= 0) {
+        totalEst.textContent = '—';
+        return;
+      }
+      totalEst.textContent = '$' + (p * h).toFixed(2);
+    }
+
+    horasInput.oninput = actualizarTotal;
+    precioHoraInput.oninput = actualizarTotal;
+
+    confirmarCompletar.onclick = async () => {
+      const horas = parseFloat(horasInput.value || '0');
+      if (!isFinite(horas) || horas <= 0) { completarMsg.textContent = 'Ingrese horas válidas'; completarMsg.style.color='red'; return; }
+
+      let precioUsar = precioHoraDB;
+      if (precioUsar === null) {
+        precioUsar = parseFloat(precioHoraInput.value || '0');
+        if (!isFinite(precioUsar) || precioUsar <= 0) { completarMsg.textContent = 'Ingrese un precio por hora válido'; completarMsg.style.color='red'; return; }
+      }
+
+      try {
+        confirmarCompletar.disabled = true;
+        completarMsg.textContent = 'Enviando...';
+        const body = new FormData();
+        body.append('id_reserva', currentMeta.id_reserva);
+        body.append('horas', String(horas));
+        if (precioHoraDB === null) body.append('precio_por_hora', String(precioUsar));
+        const res = await fetch('completar_servicio.php', { method: 'POST', credentials: 'same-origin', body });
+        const j = await res.json();
+        if (j.success) {
+          completarMsg.textContent = 'Servicio marcado como completado.';
+          completarMsg.style.color = 'green';
+          setTimeout(async () => {
+            cerrarModalCompletar();
+            if (currentConvId) await loadMessages(currentConvId);
+            await loadConversations();
+          }, 900);
+        } else {
+          completarMsg.textContent = j.error || 'No se pudo completar el servicio';
+          completarMsg.style.color = 'red';
+        }
+      } catch (err) {
+        console.error(err);
+        completarMsg.textContent = 'Error al completar el servicio';
+        completarMsg.style.color = 'red';
+      } finally {
+        confirmarCompletar.disabled = false;
+      }
+    };
+  }
+
+  function cerrarModalCompletar() {
+    modal.style.display = 'none';
+  }
+
+  modalClose.addEventListener('click', cerrarModalCompletar);
+  cancelCompletar.addEventListener('click', cerrarModalCompletar);
+
+  function isLocalSender(userId) {
+    const local = parseInt(localStorage.getItem('id_usuario')) || null;
+    return local !== null && Number(userId) === local;
+  }
+
+  async function sendMessage() {
+    const texto = msgInput.value.trim();
+    if (!texto || !currentConvId) return;
+    sendBtn.disabled = true;
+    try {
+      const body = new FormData();
+      body.append('op', 'send_message');
+      body.append('conversacion_id', currentConvId);
+      body.append('contenido', texto);
+      const res = await fetch('mensajes_backend.php', { method: 'POST', credentials: 'same-origin', body });
+      const data = await res.json();
+      if (data.error) {
+        alert(data.error);
+      } else if (data.success && data.mensaje) {
+        const m = data.mensaje;
+        const div = document.createElement('div');
+        div.className = 'message sent';
+        div.innerHTML = '<div>' + escapeHtml(m.contenido) + '</div><div class="msg-meta">' + escapeHtml(m.remitente_nombre) + ' · ' + new Date(m.fecha_envio).toLocaleString() + '</div>';
+        if (chatBodyEl.querySelector('.empty-chat')) chatBodyEl.innerHTML = '';
+        chatBodyEl.appendChild(div);
+        chatBodyEl.scrollTop = chatBodyEl.scrollHeight;
+        msgInput.value = '';
+        const convEl = document.querySelector('.conv-item[data-conv-id="'+currentConvId+'"]');
+        if (convEl) {
+          const b = convEl.querySelector('.conv-badge');
+          if (b) b.remove();
+        }
+      } else if (data.error) {
+        alert(data.error || 'Error al enviar mensaje');
+      } else {
+        alert('Error al enviar mensaje');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error al enviar mensaje');
+    } finally {
+      sendBtn.disabled = false;
+    }
+  }
+
+  function escapeHtml(unsafe) {
+    if (unsafe === null || unsafe === undefined) return '';
+    return String(unsafe).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+
+  sendBtn.addEventListener('click', sendMessage);
+  msgInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  document.getElementById('searchConv')?.addEventListener('input', function(e){
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('.conv-item').forEach(li => {
+      const name = li.querySelector('.name')?.textContent?.toLowerCase() || '';
+      const last = li.querySelector('.last')?.textContent?.toLowerCase() || '';
+      li.style.display = (name.includes(q) || last.includes(q)) ? '' : 'none';
+    });
+  });
+
+  // lanzar carga y polling
+  loadConversations();
+  if (convsPollTimer) clearInterval(convsPollTimer);
+  convsPollTimer = setInterval(() => {
+    if (isUserTyping) return;
+    loadConversations();
+  }, 15000);
+
+})();
+</script>
+</body>
+</html>

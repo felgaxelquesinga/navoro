@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Navoro | Perfil</title>
+  <link rel="stylesheet" href="css/nav.css" />
+  <link rel="stylesheet" href="css/base2.css" />
+  <link rel="stylesheet" href="css/perfil.css" />
+  <link rel="stylesheet" href="css/footer.css" />
+</head>
+<body>
+
+ <header class="header">
+    <div class="container header-content">
+      <div class="logo">
+        <img src="imgs/navorologo.svg" alt="Navoro Logo">
+        <span class="logo-text">Navoro</span>
+      </div>
+
+      <nav class="nav">
+        <form class="search-form">
+          <input type="text" placeholder="Buscar servicios..." name="buscar">
+          <button type="submit">🔍</button>
+        </form>
+
+        <div class="nav-links">
+          <a href="index.html">Inicio</a>
+          <a href="servicios.php">Servicios</a>
+          <a href="publicar.html">Publicar</a>
+          <a href="mensajes.html">Mensajes</a>
+          <a href="perfil.html" class="active">Perfil</a>
+          <a href="contacto.html">Contacto</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="menu-toggle" id="menu-toggle">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+<script>
+  (function(){
+    const rol = localStorage.getItem('rol');
+    console.log('perfil: rol en localStorage =', rol);
+
+    if (rol === 'cliente') {
+      window.location.replace('perfil_cliente.php');
+      return;
+    }
+    if (rol === 'proveedor') {
+      window.location.replace('perfil_proveedor.php');
+      return;
+    }
+
+   
+    window.location.replace('login.html');
+  })();
+</script>
+
+ <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>Navoro &copy; 2025</div>
+        <div>Soporte · Privacidad · Términos</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  const toggle = document.getElementById('menu-toggle');
+  const navLinks = document.querySelector('.nav-links');
+  toggle.addEventListener('click', () => {
+    navLinks.classList.toggle('active');
+  });
+</script>
+
+</body>
+</html>

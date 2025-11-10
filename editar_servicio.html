@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Editar Servicio</title>
+<link rel="stylesheet" href="css/base2.css">
+<link rel="stylesheet" href="css/perfil2.css">
+<!-- Nuevo CSS específico para esta página -->
+<link rel="stylesheet" href="css/editar_servicio.css">
+</head>
+<body>
+  <main class="container">
+    <h2>Editar Servicio</h2>
+
+    <?php if (!empty($_SESSION['servicio_error'])): ?>
+      <div class="notice error">
+        <?php echo htmlspecialchars($_SESSION['servicio_error']); unset($_SESSION['servicio_error']); ?>
+      </div>
+    <?php endif; ?>
+
+    <form method="post" enctype="multipart/form-data" class="form-box">
+      <div>
+        <div class="field">
+          <label for="titulo">Título</label>
+          <input id="titulo" name="titulo" type="text" value="<?php echo htmlspecialchars($servicio['titulo']); ?>" required>
+        </div>
+
+        <div class="field">
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" name="descripcion" required><?php echo htmlspecialchars($servicio['descripcion']); ?></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="field" style="flex:1;">
+            <label for="precio">Precio</label>
+            <input id="precio" name="precio" type="number" step="0.01" value="<?php echo htmlspecialchars($servicio['precio']); ?>" placeholder="Ej: 1200.00">
+            <div class="helper">Dejar vacío si es "A convenir".</div>
+          </div>
+
+          <div class="field" style="width:160px;">
+            <label for="horainicio">Inicio</label>
+            <input id="horainicio" name="horainicio" type="time" value="<?php echo htmlspecialchars($servicio['Horainicio'] ?? '08:00'); ?>">
+          </div>
+          <div class="field" style="width:160px;">
+            <label for="horafinal">Final</label>
+            <input id="horafinal" name="horafinal" type="time" value="<?php echo htmlspecialchars($servicio['Horafinal'] ?? '18:00'); ?>">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="archivo">Imagen (opcional)</label>
+          <?php if (empty($servicio['imagen_mime'])): ?>
+            <input id="archivo" name="archivo" type="file" accept="image/*">
+            <div class="helper">JPG / PNG / WEBP. Tamaño recomendado &le; 2MB.</div>
+          <?php else: ?>
+            <div class="small-muted">Este servicio ya tiene una imagen asociada. No puedes reemplazarla desde esta interfaz.</div>
+          <?php endif; ?>
+        </div>
+
+        <div style="margin-top:10px;">
+          <button type="submit" class="btn">Guardar cambios</button>
+          <a href="perfil_proveedor.php" class="btn secondary" role="button">Cancelar</a>
+          <?php if (!empty($servicio['id_servicio'])): ?>
+            <a href="eliminar_servicio.php?id_servicio=<?php echo (int)$servicio['id_servicio']; ?>" class="btn danger" style="margin-left:8px;" onclick="return confirm('¿Eliminar este servicio?')">Eliminar</a>
+          <?php endif; ?>
+        </div>
+      </div>
+
+      <!-- Right panel: imagen preview + meta -->
+      <aside class="right-panel">
+        <div class="preview" aria-hidden="true">
+          <?php if (!empty($servicio['id_servicio'])): ?>
+            <img src="servicio_imagen.php?id_servicio=<?php echo (int)$servicio['id_servicio']; ?>" alt="Imagen servicio" onerror="this.src='imgs/default-item.png'">
+          <?php else: ?>
+            <div class="small-muted">Sin imagen disponible</div>
+          <?php endif; ?>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-weight:700;">Información rápida</div>
+            <div class="small-muted" style="font-size:0.9rem;">ID: <?php echo htmlspecialchars($servicio['id_servicio'] ?? '—'); ?></div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div class="small-muted"><strong>Proveedor:</strong> <?php echo htmlspecialchars(trim(($servicio['nombre'] ?? '') . ' ' . ($servicio['apellido'] ?? ''))) ?: '—'; ?></div>
+            <div class="small-muted" style="margin-top:6px;"><strong>Publicado:</strong> <?php echo htmlspecialchars($servicio['fecha_publicacion'] ?? '—'); ?></div>
+            <div class="small-muted" style="margin-top:6px;"><strong>Departamento:</strong> <?php echo htmlspecialchars($servicio['departamento'] ?? '—'); ?></div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div class="small-muted">Consejos</div>
+            <ul style="margin:8px 0 0 18px; color:var(--muted);">
+              <li>Mantén un título claro y breve.</li>
+              <li>Describe el servicio y condiciones (horarios, zona, materiales).</li>
+              <li>Si no tienes precio, deja el campo vacío para mostrar "A convenir".</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </form>
+  </main>
+</body>
+</html>

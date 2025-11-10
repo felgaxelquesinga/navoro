@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Navoro | Perfil Proveedor</title>
+  <link rel="stylesheet" href="css/nav.css" />
+  <link rel="stylesheet" href="css/base2.css" />
+  <link rel="stylesheet" href="css/perfil2.css" />
+  <link rel="stylesheet" href="css/footer.css" />
+  <link rel="stylesheet" href="css/estadisticas_proveedor.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header-content">
+      <div class="logo">
+        <img src="imgs/navorologo.svg" alt="Navoro" style="height:36px">
+        <span class="logo-text">Navoro</span>
+      </div>
+
+      <nav class="nav">
+        <form class="search-form" action="busqueda.php" method="get">
+          <input name="buscar" type="text" placeholder="Buscar servicios...">
+          <button class="search-btn" type="submit">🔍</button>
+        </form>
+        <div class="nav-links">
+          <a href="index.html">Inicio</a>
+          <a href="servicios.php">Servicios</a>
+          <a href="publicar.html">Publicar</a>
+          <a href="mensajes.html">Mensajes</a>
+          <a href="perfil.html" class="active">Perfil</a>
+          <a href="contacto.html">Contacto</a>
+        </div>
+      </nav>
+
+      <div class="nav-right">
+        <a id="btnSesion" class="btn-login" href="login.html">Iniciar sesión</a>
+      </div>
+      <div class="menu-toggle" id="menu-toggle"><span></span><span></span><span></span></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="perfil-wrap">
+      <section class="perfil-card">
+        <div style="display:flex; gap:16px; align-items:center;">
+          <div>
+            <img id="fotoPreview" class="foto-preview" src="<?php echo htmlspecialchars($perfil['foto']); ?>" alt="Foto proveedor">
+          </div>
+          <div style="flex:1;">
+            <h2 id="nombreCompleto"><?php echo htmlspecialchars(trim(($perfil['nombre'] ?? '') . ' ' . ($perfil['apellido'] ?? ''))); ?></h2>
+            <p style="margin:6px 0; font-weight:600; color:#666;">Proveedor</p>
+
+            <!-- CALIFICACIÓN PROMEDIO: añadido -->
+            <div style="margin-top:6px; display:flex; gap:12px; align-items:center;">
+              <?php
+                $prom = $estadisticas['calificacionPromedio'] ?? null;
+              ?>
+              <?php if ($prom !== null && $prom !== ''): ?>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <div style="font-weight:800; color:#0b4a9d; font-size:1.05rem;">
+                    <?php echo htmlspecialchars(number_format((float)$prom, 2)); ?> / 5
+                  </div>
+                  <div aria-hidden="true" style="display:flex; gap:4px; align-items:center;">
+                    <?php
+                      $full = (int)floor($prom);
+                      $fraction = $prom - $full;
+                      $half = ($fraction >= 0.25 && $fraction < 0.75) ? 1 : 0;
+                      if ($fraction >= 0.75) { $full += 1; $half = 0; }
+                      $empty = 5 - $full - $half;
+                      for ($i=0;$i<$full;$i++) echo '<span style="color:#ffb020;font-size:1.05rem">★</span>';
+                      if ($half) echo '<span style="color:#ffb020;font-size:1.05rem; opacity:0.8">★</span>';
+                      for ($i=0;$i<$empty;$i++) echo '<span style="color:#d1d5db;font-size:1.05rem">★</span>';
+                    ?>
+                  </div>
+                </div>
+                <div class="small-muted" style="font-size:0.9rem; color:#6b7280;">
+                  basado en reseñas de clientes
+                </div>
+              <?php else: ?>
+                <div class="small-muted" style="color:#6b7280;">Sin calificaciones todavía</div>
+              <?php endif; ?>
+            </div>
+            <!-- /CALIFICACIÓN PROMEDIO -->
+
+            <p id="email"><?php echo htmlspecialchars($perfil['email'] ?? ''); ?></p>
+            <p id="telefono"><?php echo htmlspecialchars($perfil['telefono'] ?? ''); ?></p>
+          </div>
+        </div>
+
+        <hr>
+
+        <div>
+          <div class="acciones" style="margin-bottom:12px;">
+            <a href="#" id="btnEditarProveedor" class="btn">Editar perfil</a>
+          </div>
+
+          <form id="formEditarProveedor" style="display:none;" method="post" action="perfil_proveedor.php" enctype="multipart/form-data">
+            <div class="field">
+              <label for="nombre">Nombre</label>
+              <input id="nombre" name="nombre" type="text" value="<?php echo htmlspecialchars($perfil['nombre'] ?? ''); ?>" />
+            </div>
+            <div class="field">
+              <label for="apellido">Apellido</label>
+              <input id="apellido" name="apellido" type="text" value="<?php echo htmlspecialchars($perfil['apellido'] ?? ''); ?>" />
+            </div>
+
+            <!-- Descripción del proveedor (editable como en cliente) -->
+            <div class="field">
+              <label for="descripcion">Descripción pública</label>
+              <textarea id="descripcion" name="descripcion" rows="4" placeholder="Describe tu perfil profesional..."><?php echo htmlspecialchars($perfil['descripcion_perfil'] ?? ''); ?></textarea>
+              <div class="small-muted" style="margin-top:6px;">Esta descripción será visible para clientes interesados.</div>
+            </div>
+
+            <!-- Mostrar input de foto SOLO si no tiene foto aún -->
+            <?php if (empty($perfil['has_foto'])): ?>
+            <div class="field">
+              <label for="foto">Subir foto de perfil</label>
+              <input id="foto" name="foto" type="file" accept="image/*" />
+            </div>
+            <?php else: ?>
+            <div class="small-muted" style="margin-top:8px;">Ya tienes una foto de perfil. No puedes cambiarla desde la interfaz.</div>
+            <?php endif; ?>
+
+            <div style="margin-top:12px;">
+              <button type="submit" class="btn">Guardar</button>
+              <button id="btnCancelarProveedor" type="button" class="btn secondary">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <aside style="width:420px;">
+        <div class="valoraciones card">
+          <h3>Servicios publicados</h3>
+          <?php if (empty($servicios)): ?>
+            <div class="empty">No hay servicios publicados todavía.</div>
+          <?php else: ?>
+            <ul style="list-style:none;padding:0;margin:0;">
+               <?php foreach($servicios as $s): ?>
+            <li class="servicio-item">
+              <img class="servicio-imagen" 
+                   src="<?php echo htmlspecialchars($s['imagen']); ?>" 
+                   alt="Imagen del servicio">
+              
+              <div class="servicio-info">
+                  <div class="servicio-titulo">
+                      <?php echo htmlspecialchars($s['titulo'] ?? $s['nombre'] ?? 'Servicio'); ?>
+                  </div>
+                  <div class="servicio-fecha">
+                      <?php echo htmlspecialchars(date('d/m/Y', strtotime($s['fecha_publicacion'] ?? date('Y-m-d')))); ?>
+                  </div>
+              </div>
+
+              <div class="service-actions">
+                <a href="ver_solicitudes.html?id_servicio=<?php echo (int)$s['id_servicio']; ?>" class="btn-service view" data-id="<?php echo (int)$s['id_servicio']; ?>">
+                    <i>📋</i> Solicitudes
+                </a>
+
+                <a href="editar_servicio.php?id_servicio=<?php echo (int)$s['id_servicio']; ?>" class="btn-service edit" data-id="<?php echo (int)$s['id_servicio']; ?>">
+                    <i>✏️</i> Editar
+                </a>
+
+                <a href="eliminar_servicio.php?id_servicio=<?php echo (int)$s['id_servicio']; ?>"
+                   class="btn-service delete"
+                   data-id="<?php echo (int)$s['id_servicio']; ?>"
+                   onclick="return confirm('¿Seguro que quieres eliminar este servicio?')">
+                    <i>🗑️</i> Eliminar
+                </a>
+              </div>
+            </li>
+          <?php endforeach; ?>
+            </ul>
+          <?php endif; ?>
+          </div>
+        </aside>
+    </div>
+
+    <!-- Panel de estadísticas -->
+    <?php include __DIR__ . '/perfil_proveedor_estadisticas.php'; ?>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>Navoro &copy; 2025</div>
+        <div>Soporte · Privacidad · Términos</div>
+      </div>
+    </div>
+  </footer>
+
+<script>
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.btn-service');
+    if (!btn) return;
+
+    const isAnchor = btn.tagName.toLowerCase() === 'a' && btn.getAttribute('href') && btn.getAttribute('href') !== '#';
+    const id = btn.dataset.id;
+
+    if (isAnchor) {
+      return; // dejar que el navegador maneje el enlace (fallback)
+    }
+
+    e.preventDefault();
+
+    if (btn.classList.contains('view')) {
+      window.location.href = 'ver_solicitudes.html?id_servicio=' + encodeURIComponent(id);
+    } else if (btn.classList.contains('edit')) {
+      window.location.href = 'editar_servicio.php?id_servicio=' + encodeURIComponent(id);
+    } else if (btn.classList.contains('delete')) {
+      if (confirm('¿Seguro que quieres eliminar este servicio?')) {
+        window.location.href = 'eliminar_servicio.php?id_servicio=' + encodeURIComponent(id);
+      }
+    }
+  });
+
+  const toggle = document.getElementById('menu-toggle');
+  const navLinks = document.querySelector('.nav-links');
+  toggle?.addEventListener('click', ()=> navLinks?.classList.toggle('active'));
+
+  const btnSesion = document.getElementById('btnSesion');
+  if (btnSesion) {
+    if (localStorage.getItem('usuarioLogueado')) { btnSesion.textContent = "Cerrar sesión"; btnSesion.href = "logout.php"; }
+    else { btnSesion.textContent = "Iniciar sesión"; btnSesion.href = "login.html"; }
+  }
+
+  const fotoInput = document.getElementById('foto');
+  fotoInput?.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) { document.getElementById('fotoPreview').src = ev.target.result; };
+    reader.readAsDataURL(file);
+  });
+
+  const btnEditar = document.getElementById('btnEditarProveedor');
+  const formEditar = document.getElementById('formEditarProveedor');
+  const btnCancelar = document.getElementById('btnCancelarProveedor');
+
+  btnEditar?.addEventListener('click', (e) => {
+    e.preventDefault();
+    formEditar.style.display = 'block';
+  });
+
+  btnCancelar?.addEventListener('click', (e) => {
+    e.preventDefault();
+    formEditar.style.display = 'none';
+  });
+</script>
+</body>
+</html>

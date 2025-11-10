@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/login.css" />
+  <title>Iniciar sesión</title>
+  <style>
+    /* Mensajes de error/aviso simples (puedes mover al CSS del proyecto) */
+    .alert {
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+    .alert-error { background:#fff4f4; color:#a00; border:1px solid #f5c6c6; }
+    .alert-success { background:#eefcf0; color:#0a6; border:1px solid #d1f5d6; }
+    .small-muted { color:#6b7280; font-size:0.9rem; }
+  </style>
+</head>
+<body>
+  <section class="login-section">
+    <div class="login-box" role="main">
+      <div class="logo">Navoro</div>
+      <h1>Iniciar sesión</h1>
+      <div class="login-subtext">Accede a tu cuenta para continuar</div>
+
+      <!-- Contenedor para mostrar errores desde login.php (por ejemplo ?error=email o ?error=pass) -->
+      <div id="flashContainer" aria-live="polite" style="min-height:40px;"></div>
+
+      <form class="login-form" action="login.php" method="POST">
+        <div class="form-group">
+          <label for="email">Correo electrónico</label>
+          <input id="email" name="email" type="email" placeholder="tu@ejemplo.com" required />
+        </div>
+        <div class="form-group">
+          <label for="contrasena">Contraseña</label>
+          <input id="contrasena" name="contrasena" type="password" placeholder="••••••••" required />
+        </div>
+        <button class="btn-login-form" type="submit">Entrar</button>
+      </form>
+      <div class="login-links">
+        <a href="registro.html">Regístrate</a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function() {
+      // Mostrar mensajes entendibles cuando login.php redirige con ?error=...
+      const params = new URLSearchParams(window.location.search);
+      const err = params.get('error');
+      const flash = document.getElementById('flashContainer');
+
+      if (!flash) return;
+
+      if (err === 'email') {
+        flash.innerHTML = '<div class="alert alert-error">No existe una cuenta con ese correo. Verificá el email o registrate.</div>';
+      } else if (err === 'pass') {
+        flash.innerHTML = '<div class="alert alert-error">Contraseña incorrecta. Verificá tu contraseña e intentá nuevamente.</div>';
+      } else if (err === 'locked') {
+        flash.innerHTML = '<div class="alert alert-error">Tu cuenta está bloqueada. Contactá soporte.</div>';
+      } else {
+        // Si hay cualquier otro parámetro 'msg' lo mostramos (por seguridad lo escapamos)
+        const msg = params.get('msg');
+        if (msg) {
+          // escapar contenido
+          const esc = msg.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+          flash.innerHTML = '<div class="alert alert-error">' + esc + '</div>';
+        }
+      }
+
+      // Si viniera un email en querystring (opcional), rellenarlo en el input para mejor UX
+      const emailFromQs = params.get('email');
+      if (emailFromQs) {
+        const emailInput = document.getElementById('email');
+        emailInput.value = emailFromQs;
+      }
+    })();
+  </script>
+</body>
+</html>

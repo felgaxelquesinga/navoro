@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Navoro | Inicio</title>
+  <link rel="stylesheet" href="css/base2.css" />
+  <link rel="stylesheet" href="css/index2.css" />
+    <link rel="stylesheet" href="css/nav.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header-content">
+      <div class="logo">
+        <img src="imgs/navorologo.svg" alt="Navoro Logo">
+        <span class="logo-text">Navoro</span>
+      </div>
+
+      <nav class="nav" aria-label="Principal">
+        <form class="search-form" action="busqueda.php" method="get" aria-label="Buscar">
+          <input name="buscar" type="text" placeholder="Buscar servicios..." />
+          <button type="submit" class="search-btn" aria-label="Buscar">🔍</button>
+        </form>
+
+        <div class="nav-links">
+          <a href="index.html" class="active">Inicio</a>
+          <a href="servicios.php">Servicios</a>
+          <a href="publicar.html">Publicar</a>
+          <a href="mensajes.html">Mensajes</a>
+          <a href="perfil.html">Perfil</a>
+          <a href="contacto.html">Contacto</a>
+        </div>
+      </nav>
+
+      <div class="nav-right">
+        <a id="btnSesion" href="login.html" class="btn-login">Iniciar sesión</a>
+      </div>
+
+      <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero / Slider -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-grid">
+          <div class="hero-content">
+            <h1>Conectamos Talento con Necesidad</h1>
+            <p>Encuentra profesionales verificados para tus proyectos, rápido y seguro.</p>
+            <div class="hero-cta">
+              <a href="servicios.php" class="btn btn-hero">Explorar Servicios</a>
+              <a href="publicar.html" class="btn btn-ghost">Publicar un trabajo</a>
+            </div>
+            <ul class="hero-features">
+              <li>Pagos seguros</li>
+              <li>Profesionales verificados</li>
+              <li>Soporte 24/7</li>
+            </ul>
+          </div>
+
+          <div class="hero-slider" aria-roledescription="carousel">
+            <div class="slides" id="slides">
+              <div class="slide active"><img src="imgs/electricista.jpg" alt="Electricista trabajando"></div>
+              <div class="slide"><img src="imgs/plomeria.jpg" alt="Trabajo de plomería"></div>
+              <div class="slide"><img src="imgs/jardinero.jpg" alt="Jardinero arreglando jardín"></div>
+            </div>
+
+            <div class="slider-controls">
+              <button id="prev" class="slider-btn" aria-label="Anterior">‹</button>
+              <button id="next" class="slider-btn" aria-label="Siguiente">›</button>
+            </div>
+
+            <div class="slider-dots" id="dots" role="tablist"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Beneficios -->
+    <section class="beneficios">
+      <div class="container beneficios-flex">
+        <div class="beneficio wow">
+          <img src="imgs/seguro.svg" alt="Seguro">
+          <h3>Pago protegido</h3>
+          <p>El dinero se libera al confirmar el trabajo.</p>
+        </div>
+        <div class="beneficio wow">
+          <img src="imgs/rapido.svg" alt="Rápido">
+          <h3>Rápido</h3>
+          <p>Contratá en minutos, sin complicaciones.</p>
+        </div>
+        <div class="beneficio wow">
+          <img src="imgs/variedad.svg" alt="Variedad">
+          <h3>Variedad</h3>
+          <p>Decenas de rubros y profesionales verificados.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Por qué elegirnos -->
+    <section class="why-us">
+      <div class="container">
+        <h2 class="section-title">¿Por qué elegir Navoro?</h2>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🛡️</div>
+            <h3>Seguridad Garantizada</h3>
+            <p>Todos nuestros profesionales son verificados y evaluados por la comunidad</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Respuesta Rápida</h3>
+            <p>Encuentra el profesional adecuado en minutos, no en días</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💎</div>
+            <h3>Calidad Asegurada</h3>
+            <p>Trabajos respaldados por nuestra garantía de satisfacción</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💰</div>
+            <h3>Precios Justos</h3>
+            <p>Tarifas transparentes y competitivas en todos los servicios</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>Navoro &copy; 2025</div>
+        <div>Soporte · Privacidad · Términos</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Menú hamburguesa
+    const toggle = document.getElementById('menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    toggle?.addEventListener('click', () => navLinks?.classList.toggle('active'));
+
+    // Sesión — mismo comportamiento visual que otras hojas
+    const btn = document.getElementById('btnSesion');
+    (function applySessionVisual() {
+      if (!btn) return;
+      if (localStorage.getItem('usuarioLogueado')) {
+        btn.textContent = "Cerrar sesión";
+        btn.href = "logout.php";
+        btn.classList.add('signed');
+      } else {
+        btn.textContent = "Iniciar sesión";
+        btn.href = "login.html";
+        btn.classList.remove('signed');
+      }
+    })();
+
+    // Slider básico con autoplay y controles
+    (function sliderInit() {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const dotsWrap = document.getElementById('dots');
+      const prev = document.getElementById('prev');
+      const next = document.getElementById('next');
+      let idx = 0;
+      let timer = null;
+      if (!slides.length) return;
+
+      function goTo(n) {
+        slides[idx].classList.remove('active');
+        dotsWrap.children[idx]?.classList.remove('active');
+        idx = (n + slides.length) % slides.length;
+        slides[idx].classList.add('active');
+        dotsWrap.children[idx]?.classList.add('active');
+      }
+
+      // build dots
+      slides.forEach((_, i) => {
+        const d = document.createElement('button');
+        d.className = i === 0 ? 'dot active' : 'dot';
+        d.setAttribute('aria-label', 'Ir al slide ' + (i + 1));
+        d.addEventListener('click', () => { goTo(i); restart(); });
+        dotsWrap.appendChild(d);
+      });
+
+      prev?.addEventListener('click', () => { goTo(idx - 1); restart(); });
+      next?.addEventListener('click', () => { goTo(idx + 1); restart(); });
+
+      function auto() {
+        timer = setInterval(() => goTo(idx + 1), 4500);
+      }
+      function restart() {
+        clearInterval(timer);
+        auto();
+      }
+      auto();
+    })();
+
+    // Simple intersection reveal for .wow elements
+    (function revealInit() {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.wow').forEach(el => obs.observe(el));
+    })();
+  </script>
+
+</body>
+</html>

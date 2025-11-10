@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navoro | Ver Solicitudes</title>
+    <link rel="stylesheet" href="css/base2.css">
+    <link rel="stylesheet" href="css/nav.css">
+    <link rel="stylesheet" href="css/solicitudes2.css">
+    <link rel="stylesheet" href="css/footer.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <div class="logo">
+                <img src="imgs/navorologo.svg" alt="Navoro Logo">
+                <span class="logo-text">Navoro</span>
+            </div>
+            <nav class="nav">
+                <form class="search-form" action="busqueda.php" method="get">
+                    <input type="text" placeholder="Buscar servicios..." name="buscar">
+                    <button type="submit" class="search-btn" title="Buscar">🔍</button>
+                </form>
+                <div class="nav-links">
+                    <a href="index.html">Inicio</a>
+                    <a href="servicios.php">Servicios</a>
+                    <a href="publicar.html">Publicar</a>
+                    <a href="mensajes.html">Mensajes</a>
+                    <a href="perfil.html">Perfil</a>
+                    <a href="contacto.html">Contacto</a>
+                </div>
+            </nav>
+            <div class="nav-right">
+                <a href="login.html" class="btn-login" id="btnSesion">Iniciar sesión</a>
+            </div>
+            <div class="menu-toggle" id="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2>Solicitudes de Servicio</h2>
+        <div id="solicitudes-container"></div>
+    </main>
+
+    <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>Navoro &copy; 2025</div>
+        <div>Soporte · Privacidad · Términos</div>
+      </div>
+    </div>
+  </footer>
+
+    <script>
+        // Menú hamburguesa
+        const toggle = document.getElementById('menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        if (toggle && navLinks) {
+            toggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+        }
+
+        // Cargar solicitudes
+        async function cargarSolicitudes() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id_servicio = urlParams.get('id_servicio');
+            const container = document.getElementById('solicitudes-container');
+
+            if (!id_servicio) {
+                container.innerHTML = '<p class="no-solicitudes">Falta id_servicio en la URL.</p>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`ver_solicitudes.php?id_servicio=${encodeURIComponent(id_servicio)}`);
+                const solicitudes = await response.json();
+
+                if (!Array.isArray(solicitudes) || solicitudes.length === 0) {
+                    container.innerHTML = '<p class="no-solicitudes">No hay solicitudes para este servicio</p>';
+                    return;
+                }
+
+                const html = solicitudes.map(solicitud => {
+                    // Asegurarnos que id_cliente exista para el enlace al perfil
+                    const perfilLink = solicitud.id_cliente ? `perfil_cliente_publico.php?id_cliente=${encodeURIComponent(solicitud.id_cliente)}` : '#';
+                    const verPerfilBtn = solicitud.id_cliente ? `<a class="btn-perfil servicio-btn" href="${perfilLink}" title="Ver perfil público del cliente">Ver perfil</a>` : '';
+                    const accionesPendientes = solicitud.estado === 'pendiente' ? `
+                        <div class="acciones" aria-hidden="false">
+                            <button onclick="actualizarEstado(${solicitud.id_reserva}, 'aceptar')" class="btn-aceptar servicio-btn" style="background:#16a34a;margin-left:8px;">Aceptar</button>
+                            <button onclick="actualizarEstado(${solicitud.id_reserva}, 'rechazar')" class="btn-rechazar servicio-btn secondary" style="background:#ef4444;margin-left:8px;">Rechazar</button>
+                        </div>
+                    ` : '';
+
+                    return `
+                    <div class="solicitud-card" role="article" aria-label="Solicitud de ${escapeHtml(solicitud.cliente_nombre)}" style="display:flex; gap:12px; align-items:flex-start; padding:12px; border:1px solid #eef2ff; border-radius:10px; margin-bottom:12px; background:#fff;">
+                        <img src="${escapeHtml(solicitud.foto || 'imgs/default-user.jpg')}" 
+                             onerror="this.onerror=null; this.src='imgs/default-user.jpg';"
+                             alt="Foto de ${escapeHtml(solicitud.cliente_nombre)}" 
+                             class="usuario-foto" style="width:64px;height:64px;object-fit:cover;border-radius:8px;">
+                        <div style="flex:1;">
+                            <h3 style="margin:0 0 6px 0;">${escapeHtml(solicitud.cliente_nombre)} ${escapeHtml(solicitud.cliente_apellido)}</h3>
+                            <p class="email" style="margin:4px 0;color:#6b7280;">${escapeHtml(solicitud.cliente_email || '')}</p>
+                            <p class="comentario" style="margin:6px 0;color:#333;">${escapeHtml(solicitud.comentario || '')}</p>
+                            <div style="display:flex; gap:10px; margin-top:8px; align-items:center;">
+                              ${verPerfilBtn}
+                              ${accionesPendientes}
+                              <div style="margin-left:auto; text-align:right; color:#6b7280;">
+                                <div>Fecha: ${new Date(solicitud.fecha_creacion).toLocaleDateString()}</div>
+                                <div>Estado: ${escapeHtml(solicitud.estado || '')}</div>
+                              </div>
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                }).join('');
+
+                container.innerHTML = html;
+            } catch (error) {
+                container.innerHTML = '<p class="error">Error al cargar las solicitudes</p>';
+                console.error(error);
+            }
+        }
+
+        async function actualizarEstado(id_reserva, accion) {
+            try {
+                const response = await fetch('ver_solicitudes.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `reserva_id=${encodeURIComponent(id_reserva)}&action=${encodeURIComponent(accion)}`
+                });
+
+                const data = await response.json();
+                if (data.redirect) {
+                    // si el backend devolvió redirect, navegar a mensajería (nueva conversación)
+                    window.location.href = data.redirect;
+                    return;
+                }
+                if (data.success) {
+                    cargarSolicitudes();
+                } else {
+                    console.error('Error al actualizar estado', data);
+                    alert(data.error || 'Error al actualizar estado');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', cargarSolicitudes);
+
+        // Escape sencillo para insertar texto en HTML
+        function escapeHtml(unsafe) {
+            if (unsafe === null || unsafe === undefined) return '';
+            return String(unsafe)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+ // Aplicar estilo de sesión igual que en index.html
+    const btn = document.getElementById('btnSesion');
+    function applySessionVisual() {
+      if (!btn) return;
+      if (localStorage.getItem('usuarioLogueado')) {
+        btn.textContent = "Cerrar sesión";
+        btn.href = "logout.php";
+        btn.classList.add('signed');
+      } else {
+        btn.textContent = "Iniciar sesión";
+        btn.href = "login.html";
+        btn.classList.remove('signed');
+      }
+    }
+    applySessionVisual();
+
+
+    </script>
+</body>
+</html>

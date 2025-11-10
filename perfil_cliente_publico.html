@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Perfil público — <?= htmlspecialchars(trim(($perfil['nombre'] ?? '') . ' ' . ($perfil['apellido'] ?? ''))) ?></title>
+  <link rel="stylesheet" href="css/nav.css" />
+  <link rel="stylesheet" href="css/base2.css" />
+  <link rel="stylesheet" href="css/perfil2.css" />
+  <link rel="stylesheet" href="css/footer.css" />
+  <style>
+    /* Pequeños ajustes solo visuales, puedes moverlos a tu CSS */
+    .perfil-card .acciones,
+    .perfil-card .acciones * { display:none !important; }
+    .resena-list { list-style:none; padding:0; margin:0; }
+    .resena-item { padding:12px; border-bottom:1px solid #f0f4f8; display:flex; gap:12px; align-items:flex-start; }
+    .resena-meta { font-weight:700; color:#033a6b; margin-bottom:6px; }
+    .resena-rating { color:#ffb020; font-weight:800; margin-right:8px; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-content">
+      <div class="logo">
+        <img src="imgs/navorologo.svg" alt="Navoro">
+        <span class="logo-text">Navoro</span>
+      </div>
+      <nav class="nav">
+        <div class="nav-links">
+          <a href="index.html">Inicio</a>
+          <a href="servicios.php">Servicios</a>
+          <a href="publicar.html">Publicar</a>
+          <a href="mensajes.html">Mensajes</a>
+          <a href="perfil.html">Perfil</a>
+          <a href="contacto.html">Contacto</a>
+        </div>
+      </nav>
+      <div class="nav-right">
+        <a id="btnSesion" href="login.html" class="btn-login">Iniciar sesión</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="margin-top:18px;">
+    <section class="perfil-card" style="padding:18px;">
+      <div style="display:flex; gap:16px; align-items:center;">
+        <img src="<?= htmlspecialchars($perfil['foto']) ?>" alt="Foto" style="width:96px;height:96px;object-fit:cover;border-radius:10px;">
+        <div>
+          <h1 style="margin:0;"><?= htmlspecialchars(trim(($perfil['nombre'] ?? '') . ' ' . ($perfil['apellido'] ?? ''))) ?></h1>
+          <div class="small-muted" style="margin-top:6px;">
+            Perfil público · Cliente
+          </div>
+          <div style="margin-top:8px; color:#6b7280;">
+            <?php if (!empty($perfil['email'])): ?>
+              <div><a href="mailto:<?= htmlspecialchars($perfil['email']) ?>"><?= htmlspecialchars($perfil['email']) ?></a></div>
+            <?php endif; ?>
+            <?php if (!empty($perfil['telefono'])): ?>
+              <div><?= htmlspecialchars($perfil['telefono']) ?></div>
+            <?php endif; ?>
+          </div>
+        </div>
+      </div>
+
+      <hr style="margin:14px 0;">
+
+      <div>
+        <h3>Descripción</h3>
+        <p style="white-space:pre-wrap;"><?= nl2br(htmlspecialchars($perfil['descripcion'] ?: '(El cliente no agregó una descripción pública)')) ?></p>
+      </div>
+
+      <hr style="margin:14px 0;">
+
+      <div>
+        <h3>Valoraciones enviadas</h3>
+        <?php if (empty($resenas)): ?>
+          <div class="empty small-muted">Este cliente aún no envió valoraciones.</div>
+        <?php else: ?>
+          <ul class="resena-list" aria-live="polite">
+            <?php foreach ($resenas as $r): ?>
+              <li class="resena-item">
+                <div style="flex:1;">
+                  <div class="resena-meta">
+                    <span class="resena-rating"><?= htmlspecialchars((int)$r['calificacion']) ?> / 5</span>
+                    <span><?= htmlspecialchars($r['proveedor_nombre'] ?: '—') ?></span>
+                    <?php if (!empty($r['servicio_titulo'])): ?>
+                      <div class="small-muted" style="font-weight:600; margin-top:6px;">Servicio: <?= htmlspecialchars($r['servicio_titulo']) ?></div>
+                    <?php endif; ?>
+                  </div>
+                  <?php if (!empty($r['comentario'])): ?>
+                    <div style="color:#333; margin-top:6px;"><?= nl2br(htmlspecialchars($r['comentario'])) ?></div>
+                  <?php endif; ?>
+                </div>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" style="margin-top:24px;">
+    <div class="container">
+      <div class="footer-grid">
+        <div>Navoro &copy; 2025</div>
+        <div>Soporte · Privacidad · Términos</div>
+      </div>
+    </div>
+  </footer>
+
+<script>
+  // ajustar botón sesión visual
+  (function(){
+    const btn = document.getElementById('btnSesion');
+    if (!btn) return;
+    if (localStorage.getItem('usuarioLogueado')) {
+      btn.textContent = "Cerrar sesión";
+      btn.href = "logout.php";
+    } else {
+      btn.textContent = "Iniciar sesión";
+      btn.href = "login.html";
+    }
+  })();
+</script>
+</body>
+</html>

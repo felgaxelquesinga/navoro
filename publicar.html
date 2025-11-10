@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Navoro | Publicar Servicio</title>
+    <link rel="stylesheet" href="css/nav.css" />
+    <link rel="stylesheet" href="css/publicar2.css" />
+    <link rel="stylesheet" href="css/footer.css" />
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  </head>
+<body>
+
+  <header class="header">
+  <div class="container header-content">
+    <div class="logo">
+      <img src="imgs/navorologo.svg" alt="Navoro Logo">
+      <span class="logo-text">Navoro</span>
+    </div>
+
+    <nav class="nav" aria-label="Principal">
+      <form class="search-form" action="busqueda.php" method="get" aria-label="Buscar">
+        <input name="buscar" type="text" placeholder="Buscar servicios..." />
+        <button type="submit" class="search-btn" aria-label="Buscar">🔍</button>
+      </form>
+
+      <div class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="servicios.php">Servicios</a>
+        <a href="publicar.html" class="active">Publicar</a>
+        <a href="mensajes.html">Mensajes</a>
+        <a href="perfil.html">Perfil</a>
+        <a href="contacto.html">Contacto</a>
+      </div>
+    </nav>
+
+    <div class="nav-right">
+      <a id="btnSesion" href="login.html" class="btn-login">Iniciar sesión</a>
+    </div>
+
+    <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+  <main>
+    <section class="publicar-hero">
+      <div class="container publicar-hero-content">
+        <h1>Publicá tu Servicio</h1>
+        <p class="subtext">Completá los datos para que otros puedan contratarte. ¡Mostrá tu mejor perfil!</p>
+      </div>
+    </section>
+
+    <section class="publicar-form-section">
+      <div class="container">
+        <!-- IMPORTANTE: enctype para enviar archivos -->
+        <form id="form-publicar" action="publicar.php" method="POST" enctype="multipart/form-data" class="form-box">
+          <div id="mensaje" style="text-align:center; margin-bottom:1rem;"></div>
+
+          <div class="form-group">
+            <label for="titulo">Título del Servicio</label>
+            <input type="text" id="titulo" name="titulo" placeholder="Ej: Electricista profesional" required>
+          </div>
+
+         <div class="form-group">
+  <label for="categoria">Categoría</label>
+  <input list="categorias" id="categoria" name="categoria" placeholder="Ej: Electricidad" required>
+  <datalist id="categorias">
+    <option value="Electricidad">
+    <option value="Plomería">
+    <option value="Limpieza">
+    <option value="Tecnología">
+    <option value="Reparaciones">
+    <option value="Carpintería">
+    <option value="Pintura">
+    <option value="Jardinería">
+    <option value="Construcción">
+    <option value="Albañilería">
+    <option value="Mecánica">
+    <option value="Cerrajería">
+    <option value="Gasista">
+    <option value="Soldadura">
+    <option value="Mudanzas">
+    <option value="Transporte">
+    <option value="Diseño Gráfico">
+    <option value="Fotografía">
+    <option value="Programación">
+    <option value="Marketing">
+    <option value="Peluquería">
+    <option value="Estética">
+    <option value="Cuidado de Mascotas">
+    <option value="Clases Particulares">
+    <option value="Traducción">
+    <option value="Eventos">
+    <option value="Decoración">
+    <option value="Otros">
+  </datalist>
+</div>
+
+
+          <div class="form-group">
+  <label for="zona">Zona / Ubicación</label>
+  <input type="text" id="zona" name="zona" placeholder="Ej: Montevideo, Pocitos">
+</div>
+
+
+          <!-- 🗺️ NUEVO: Mapa para elegir ubicación (opcional) -->
+          <div class="form-group">
+            <label>Seleccioná la ubicación en el mapa (opcional)</label>
+            <div id="map" style="height: 300px; width: 100%; border-radius: 8px; border: 1px solid #ccc;"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="precio">Precio por hora</label>
+            <input type="number" id="precio" name="precio" placeholder="Ej: 1200 (opcional)">
+          </div>
+
+          <div class="form-group">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" rows="5" placeholder="Contá más sobre lo que ofrecés..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="horainicio">Hora de Inicio</label>
+            <input type="time" id="horainicio" name="horainicio" required value="08:00">
+          </div>
+
+          <div class="form-group">
+            <label for="horafinal">Hora de Finalización</label>
+            <input type="time" id="horafinal" name="horafinal" required value="18:00">
+          </div>
+
+          <!-- NUEVO: campo para subir archivo -->
+          <div class="form-group">
+            <label for="archivo">Imagen o documento del servicio</label>
+            <input type="file" id="archivo" name="archivo" accept=".jpg,.jpeg,.png,.pdf" required>
+          </div>
+
+          <!-- NUEVO: Selección de departamento (SE QUITÓ "Otros") -->
+          <div class="form-group">
+            <label for="departamento">Departamento</label>
+            <select id="departamento" name="departamento" required>
+              <option value="">Seleccioná un departamento</option>
+              <option value="Artigas">Artigas</option>
+              <option value="Canelones">Canelones</option>
+              <option value="Cerro Largo">Cerro Largo</option>
+              <option value="Colonia">Colonia</option>
+              <option value="Durazno">Durazno</option>
+              <option value="Flores">Flores</option>
+              <option value="Florida">Florida</option>
+              <option value="Lavalleja">Lavalleja</option>
+              <option value="Maldonado">Maldonado</option>
+              <option value="Montevideo">Montevideo</option>
+              <option value="Paysandú">Paysandú</option>
+              <option value="Río Negro">Río Negro</option>
+              <option value="Rivera">Rivera</option>
+              <option value="Rocha">Rocha</option>
+              <option value="Salto">Salto</option>
+              <option value="San José">San José</option>
+              <option value="Soriano">Soriano</option>
+              <option value="Tacuarembó">Tacuarembó</option>
+              <option value="Treinta y Tres">Treinta y Tres</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <button type="submit" class="btn-publicar">Publicar Servicio</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+ <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>Navoro &copy; 2025</div>
+        <div>Soporte · Privacidad · Términos</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Menú hamburguesa
+    const toggle = document.getElementById('menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    if (toggle && navLinks) {
+      toggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+      });
+    }
+
+    // Aplicar estilo de sesión igual que en index.html
+    const btn = document.getElementById('btnSesion');
+    function applySessionVisual() {
+      if (!btn) return;
+      if (localStorage.getItem('usuarioLogueado')) {
+        btn.textContent = "Cerrar sesión";
+        btn.href = "logout.php";
+        btn.classList.add('signed');
+      } else {
+        btn.textContent = "Iniciar sesión";
+        btn.href = "login.html";
+        btn.classList.remove('signed');
+      }
+    }
+    applySessionVisual();
+
+    const form = document.getElementById('form-publicar');
+    const mensaje = document.getElementById('mensaje');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(form);
+
+      try {
+        const response = await fetch('publicar.php', {
+          method: 'POST',
+          body: formData
+        });
+
+        const text = await response.text();
+        if(text.startsWith('ERROR:')){
+          mensaje.style.color = 'red';
+          mensaje.textContent = text.replace('ERROR:','').trim();
+        } else if(text.startsWith('OK:')){
+          mensaje.style.color = 'green';
+          mensaje.textContent = text.replace('OK:','').trim();
+          form.reset();
+        } else {
+          mensaje.style.color = 'orange';
+          mensaje.textContent = text;
+        }
+
+      } catch (err) {
+        mensaje.style.color = 'red';
+        mensaje.textContent = 'Error de conexión al servidor.';
+      }
+    });
+
+    // Leaflet JS
+    document.addEventListener("DOMContentLoaded", function() {
+      // Coordenadas iniciales (Montevideo)
+      var uruguay = [-34.9011, -56.1645];
+      var map = L.map('map').setView(uruguay, 12);
+
+      // Capa base de OpenStreetMap
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+
+      // Marcador draggable
+      var marker = L.marker(uruguay, {draggable:true}).addTo(map);
+
+      // Actualiza el campo zona con las coordenadas al mover el marcador
+      marker.on('dragend', function(e) {
+        var pos = marker.getLatLng();
+        document.getElementById('zona').value = pos.lat.toFixed(6) + ', ' + pos.lng.toFixed(6);
+      });
+
+      // Si el usuario hace click en el mapa, mueve el marcador y actualiza el campo zona
+      map.on('click', function(e) {
+        marker.setLatLng(e.latlng);
+        document.getElementById('zona').value = e.latlng.lat.toFixed(6) + ', ' + e.latlng.lng.toFixed(6);
+      });
+    });
+  </script>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Navoro | Servicios</title>
+  <link rel="stylesheet" href="css/nav.css" />
+  <link rel="stylesheet" href="css/servicios.css" />
+  <link rel="stylesheet" href="css/solicitud.css" />
+  <link rel="stylesheet" href="css/footer.css" />
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-content">
+      <div class="logo">
+        <img src="imgs/navorologo.svg" alt="Navoro Logo">
+        <span class="logo-text">Navoro</span>
+      </div>
+      <nav class="nav">
+        <form class="search-form" action="busqueda.php" method="get">
+          <input type="text" placeholder="Buscar servicios..." name="buscar">
+          <button type="submit" class="search-btn" title="Buscar">🔍</button>
+        </form>
+        <div class="nav-links">
+          <a href="index.html">Inicio</a>
+          <a href="servicios.php" class="active">Servicios</a>
+          <a href="publicar.html">Publicar</a>
+          <a href="mensajes.html">Mensajes</a>
+          <a href="perfil.html">Perfil</a>
+          <a href="contacto.html">Contacto</a>
+        </div>
+      </nav>
+      <div class="nav-right">
+        <a href="login.html" class="btn-login" id="btnSesion">Iniciar sesión</a>
+      </div>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="servicios-hero">
+      <div class="container servicios-hero-content">
+        <h1>Servicios Disponibles</h1>
+        <p>Explorá los servicios publicados por los proveedores de Navoro.</p>
+      </div>
+    </section>
+
+    <section class="servicios-filtros">
+      <div class="container">
+        <!-- Aquí se injectará el HTML de filtros (reemplazar %%FILTROS%%) -->
+        %%FILTROS%%
+      </div>
+    </section>
+
+    <section class="servicios-lista">
+      <div class="container">
+        <div class="servicios-grid">
+          %%SERVICIOS%%
+        </div>
+
+        %%PAGINACION%%
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal solicitud usando Bootstrap -->
+  <div class="modal fade" id="modalSolicitud" tabindex="-1" aria-labelledby="modalSolicitudLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalSolicitudLabel">Enviar solicitud</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form id="formSolicitud" class="modal-body">
+          <input type="hidden" name="id_servicio" id="modal_id_servicio">
+          <input type="hidden" name="id_proveedor" id="modal_id_proveedor">
+          <div class="mb-3">
+            <label for="comentario" class="form-label">Comentario</label>
+            <textarea class="form-control" id="comentario" name="comentario" rows="3" placeholder="Escribe tu comentario..." required></textarea>
+          </div>
+          <div id="mensajeSolicitud" class="mb-2"></div>
+          <button type="submit" class="btn btn-primary w-100">Enviar solicitud</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>Navoro &copy; 2025</div>
+        <div>Soporte · Privacidad · Términos</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script src="js/solicitud.js"></script>
+</body>
+</html>
+
+
+<script>
+  // Menu toggle
+const toggle = document.getElementById('menu-toggle');
+const navLinks = document.querySelector('.nav-links');
+toggle?.addEventListener('click', () => navLinks?.classList.toggle('active'));
+
+// Botón sesión
+const btn = document.getElementById('btnSesion');
+if (btn) {
+  if (localStorage.getItem('usuarioLogueado')) { 
+    btn.textContent = "Cerrar sesión"; 
+    btn.href = "logout.php"; 
+  } else { 
+    btn.textContent = "Iniciar sesión"; 
+    btn.href = "login.html"; 
+  }
+}
+
+// Abrir modal usando Bootstrap
+function abrirModal(id_servicio, id_proveedor) {
+  document.getElementById('modal_id_servicio').value = id_servicio;
+  document.getElementById('modal_id_proveedor').value = id_proveedor;
+  document.getElementById('comentario').value = '';
+  document.getElementById('mensajeSolicitud').textContent = '';
+
+  // Abrir modal correctamente
+  const modalEl = document.getElementById('modalSolicitud');
+  const modal = new bootstrap.Modal(modalEl);
+  modal.show();
+}
+
+// Enviar formulario
+const form = document.getElementById('formSolicitud');
+if (form) {
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const mensaje = document.getElementById('mensajeSolicitud');
+
+    fetch('solicitar.php', { method: 'POST', body: formData })
+      .then(res => res.text())
+      .then(text => {
+        mensaje.textContent = text;
+        mensaje.style.color = text.toLowerCase().includes('correctamente') ? 'green' : 'red';
+        if (text.toLowerCase().includes('correctamente')) {
+          // Ocultar modal con Bootstrap
+          setTimeout(() => {
+            const modalEl = document.getElementById('modalSolicitud');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if (modal) modal.hide();
+          }, 2000);
+        }
+      })
+      .catch(() => {
+        mensaje.textContent = 'Error al enviar la solicitud';
+        mensaje.style.color = 'red';
+      });
+  });
+}
+
+</script>
+
+</body>
+</html>

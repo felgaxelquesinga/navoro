@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="css/registro2.css" />
+  <title>Registro | Navoro</title>
+</head>
+<body>
+  <main class="registro-section">
+    <div class="registro-box">
+      <header>
+        <img src="imgs/Navorologo.svg" alt="Logo Navoro" class="logo">
+        <h1 id="titulo-registro">Crear cuenta</h1>
+        <p class="registro-subtext">Completa los datos para registrarte en la plataforma</p>
+      </header>
+
+      <!-- 📢 Mensaje dinámico -->
+      <div id="mensaje" style="margin-bottom: 1rem; font-weight: bold;"></div>
+
+      <form id="form-registro" class="registro-form" autocomplete="on">
+        <fieldset class="form-group role-group">
+          <legend>Tipo de usuario</legend>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="rol" value="cliente" checked>
+              <span>Cliente</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="rol" value="proveedor">
+              <span>Proveedor</span>
+            </label>
+          </div>
+        </fieldset>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" type="text" placeholder="Tu nombre" required />
+          </div>
+          <div class="form-group">
+            <label for="apellido">Apellido</label>
+            <input id="apellido" name="apellido" type="text" placeholder="Tu apellido" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Correo electrónico</label>
+          <input id="email" name="email" type="email" placeholder="tu@ejemplo.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="contrasena">Contraseña</label>
+          <!-- minlength agregado -->
+          <input id="contrasena" name="contrasena" type="password" placeholder="••••••••" required minlength="8" />
+          <small class="small-muted">La contraseña debe tener al menos 8 caracteres.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="telefono">Teléfono</label>
+          <input id="telefono" name="telefono" type="tel" placeholder="Teléfono (9 dígitos)" required pattern="[0-9]{9}" maxlength="9" />
+        </div>
+
+        <button class="btn-registro" type="submit">Crear cuenta</button>
+      </form>
+
+      <div class="login-link">
+        <a href="login.html">¿Ya tienes cuenta? Inicia sesión</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById('form-registro');
+    const mensaje = document.getElementById('mensaje');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Validación cliente: mínimo 8 caracteres
+      const pass = document.getElementById('contrasena').value || '';
+      if (pass.length < 8) {
+        mensaje.style.color = 'red';
+        mensaje.textContent = 'La contraseña debe tener al menos 8 caracteres.';
+        return;
+      }
+
+      const datos = new FormData(form);
+
+      try {
+        const res = await fetch('registro.php', { method: 'POST', body: datos });
+        const texto = await res.text();
+
+        if (texto.startsWith('OK:')) {
+          mensaje.style.color = 'green';
+          mensaje.textContent = texto.replace('OK:', '').trim();
+          form.reset();
+          setTimeout(() => window.location.href = 'login.html', 2000);
+        } else {
+          mensaje.style.color = 'red';
+          mensaje.textContent = texto.replace('ERROR:', '').trim();
+        }
+      } catch (err) {
+        mensaje.style.color = 'red';
+        mensaje.textContent = 'Error de conexión con el servidor.';
+      }
+    });
+  </script>
+</body>
+</html>
